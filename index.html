@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<title>MANUA Booking Cockpit</title>
+<style>
+:root{--bg:#0d0d10;--card:#17171c;--card2:#1f1f26;--line:#2d2d37;--tx:#f2efe8;--mut:#b4b0a6;--gold:#d4af37;--gold2:#f0cf68;--ok:#5fd18a;--warn:#ffb454;--bad:#ff7a7a;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:rgba(13,13,16,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header h1{margin:0;font-size:1.15rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+header h1 span{color:var(--tx);font-weight:400;letter-spacing:.08em}
+main{max-width:900px;margin:0 auto;padding:14px 14px 30px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#101014;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;min-height:60px;background:none;border:0;color:var(--mut);font:inherit;font-size:.82rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+nav.tabs button b{font-size:1.3rem;line-height:1}
+nav.tabs button[aria-current=page]{color:var(--gold2)}
+h2{font-size:1.2rem;margin:22px 0 10px;color:var(--gold)}
+h2:first-child{margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;text-align:left;color:var(--tx);font:inherit;cursor:pointer;min-height:76px}
+.tile .n{font-size:1.9rem;font-weight:700;color:var(--gold2);line-height:1.1}
+.tile .l{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin:0 0 10px;display:block;width:100%;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
+.card:active,.tile:active{background:var(--card2)}
+.card .t{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.card .nm{font-weight:650;font-size:1.05rem;overflow-wrap:anywhere}
+.card .sub{color:var(--mut);font-size:.9rem;margin-top:2px}
+.prio{flex:none;min-width:44px;text-align:center;border:1px solid var(--gold);color:var(--gold2);border-radius:10px;padding:2px 8px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:.8rem;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);background:#121216}
+.chip.st{color:#111;background:var(--gold);border-color:var(--gold);font-weight:600}
+.chip.st.s-Neu{background:#3a3a44;color:#f2efe8;border-color:#55556a}
+.chip.st.s-Abgesagt,.chip.st.s-Kein-Fit{background:#4a2a2a;color:#ffd0d0;border-color:#7a4444}
+.chip.st.s-Gebucht{background:var(--ok);border-color:var(--ok)}
+.chip.due{color:#111;background:var(--warn);border-color:var(--warn);font-weight:600}
+.chip.mail{color:var(--ok);border-color:#2f6e49}
+input,select,textarea{font:inherit;color:var(--tx);background:#101014;border:1px solid #444452;border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+label{display:block;color:var(--mut);font-size:.85rem;margin:10px 0 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filters{display:none;margin:10px 0}
+.filters.open{display:block}
+.chk{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--tx);font-size:1rem}
+.chk input{width:24px;height:24px;min-height:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--gold);color:#111}
+.btn.sm{min-height:40px;padding:0 12px;font-size:.92rem}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bar{display:flex;gap:8px;align-items:center}
+.bar input{flex:1}
+.cnt{color:var(--mut);font-size:.9rem;margin:8px 2px}
+dl{margin:0;display:grid;grid-template-columns:minmax(110px,32%) 1fr;gap:1px 12px}
+dt{color:var(--mut);font-size:.88rem;padding:7px 0;border-bottom:1px solid #22222a}
+dd{margin:0;padding:7px 0;border-bottom:1px solid #22222a;overflow-wrap:anywhere}
+a{color:var(--gold2)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.mail-pre{white-space:pre-wrap;background:#101014;border:1px dashed #555;border-radius:10px;padding:12px;font-size:.95rem;min-height:200px}
+.ph{background:#5a4a12;color:#ffe9a0;border-radius:4px;padding:0 3px}
+.warnbox{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:.92rem;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#111;font-weight:600;padding:12px 18px;border-radius:12px;z-index:50;max-width:90%}
+.back{margin-bottom:8px}
+.small{color:var(--mut);font-size:.88rem}
+@media(min-width:700px){body{font-size:16px}.grid{grid-template-columns:repeat(4,1fr)}.filters{display:block}#fbtn{display:none}}
+</style>
+</head>
+<body>
+<header><h1>MANUA <span>Booking Cockpit</span></h1></header>
+<main id="app" aria-live="polite"></main>
+<nav class="tabs" aria-label="Hauptnavigation">
+<button data-nav="dash"><b>◆</b>Übersicht</button>
+<button data-nav="list"><b>☰</b>Liste</button>
+<button data-nav="data"><b>⇅</b>Daten</button>
+</nav>
+<script id="appdata" type="application/json">[]</script>
+<script type="text/plain" id="mainjs">
+(function(){
+"use strict";
+var DATA=JSON.parse(document.getElementById("appdata").textContent);
+var BYID={};DATA.forEach(function(d){BYID[d.id]=d;});
+var STATUS=["Neu","Entwurf bereit","Kontaktiert","Antwort","Verhandlung","Gebucht","Abgesagt","Kein Fit"];
+var DONE={"Gebucht":1,"Abgesagt":1,"Kein Fit":1};
+var KEY="manua_cockpit_v1";
+var S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){S={};}
+var memOnly=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(!memOnly){memOnly=true;toast("Speichern nicht möglich – bitte Export nutzen!");}}}
+function st(id){return S[id]||(S[id]={});}
+function status(id){return (S[id]&&S[id].status)||"Neu";}
+function fu(id){return (S[id]&&S[id].followup)||"";}
+function note(id){return (S[id]&&S[id].notiz)||"";}
+function setF(id,k,v){var o=st(id);if(v===""||v==null){delete o[k];}else o[k]=v;o.updated=new Date().toISOString();if(!o.status&&!o.notiz&&!o.followup&&!o.versendet){delete S[id];}save();}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fold(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss");}
+function safeUrl(u){u=String(u||"").trim();if(!u)return "";if(/^https?:\/\//i.test(u))return u;if(/^www\./i.test(u))return "https://"+u;return "";}
+function fmtDate(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?m[3]+"."+m[2]+"."+m[1]:(s||"");}
+var toastT;function toast(m){var t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(function(){t.remove();},2200);}
+
+DATA.forEach(function(d){d._s=fold([d.name,d.stadt,d.land,d.genre,d.typ,d.veranstalter].join(" "));});
+var LAENDER=Array.from(new Set(DATA.map(function(d){return d.land;}))).sort(function(a,b){return a.localeCompare(b,"de");});
+var TYPEN=Array.from(new Set(DATA.map(function(d){return d.typ;}))).sort();
+
+var F={q:"",land:"",typ:"",prio:"",status:"",mail:false,sort:"prio",open:false,limit:50,due:false};
+var view="dash",cur=null,scrollY0=0;
+
+function $(s,r){return (r||document).querySelector(s);}
+var app=$("#app");
+function setTabs(){document.querySelectorAll("nav.tabs button").forEach(function(b){var on=b.dataset.nav===(view==="detail"||view==="mail"?"list":view);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
+
+/* ---------- Dashboard ---------- */
+function dash(){
+  var cnt={};STATUS.forEach(function(s){cnt[s]=0;});
+  DATA.forEach(function(d){cnt[status(d.id)]++;});
+  var t=today(),due=DATA.filter(function(d){return fu(d.id)&&fu(d.id)<=t&&!DONE[status(d.id)];}).sort(function(a,b){return fu(a.id)<fu(b.id)?-1:1;});
+  var top=DATA.filter(function(d){return status(d.id)==="Neu"&&d.email;}).sort(function(a,b){return b.prio-a.prio||a.name.localeCompare(b.name);}).slice(0,10);
+  var h='<h2>Status</h2><div class="grid">';
+  STATUS.forEach(function(s){h+='<button class="tile" data-act="fstatus" data-v="'+esc(s)+'"><div class="n">'+cnt[s]+'</div><div class="l">'+esc(s)+'</div></button>';});
+  h+='</div><p class="small">'+DATA.length+' Einträge gesamt · '+DATA.filter(function(d){return d.email;}).length+' mit E-Mail</p>';
+  h+='<h2>Fällige Follow-ups ('+due.length+')</h2>';
+  if(!due.length)h+='<p class="small">Keine fälligen Follow-ups. Im Detail ein Datum setzen.</p>';
+  due.slice(0,15).forEach(function(d){h+=card(d);});
+  if(due.length>15)h+='<button class="btn sm" data-act="fdue">Alle '+due.length+' anzeigen</button>';
+  h+='<h2>Top-Prioritäten (neu, mit E-Mail)</h2>';
+  top.forEach(function(d){h+=card(d);});
+  if(!top.length)h+='<p class="small">Nichts offen.</p>';
+  app.innerHTML=h;
+}
+function card(d){
+  var s=status(d.id),f=fu(d.id),t=today();
+  var h='<button class="card" data-act="open" data-id="'+esc(d.id)+'"><div class="t"><div><div class="nm">'+esc(d.name)+'</div><div class="sub">'+esc([d.stadt,d.land].filter(Boolean).join(", "))+(d.datum?' · '+esc(d.datum):'')+'</div></div><div class="prio" title="Priorität" aria-label="Priorität '+d.prio+'">'+d.prio+'</div></div><div class="chips"><span class="chip st s-'+esc(s)+'">'+esc(s)+'</span><span class="chip">'+esc(d.typ)+'</span>';
+  if(d.email)h+='<span class="chip mail">✉ Mail</span>';else if(d.form)h+='<span class="chip">Formular</span>';
+  if(f)h+='<span class="chip'+(f<=t&&!DONE[s]?' due':'')+'">↻ '+esc(fmtDate(f))+'</span>';
+  if(d.src==="kandidat")h+='<span class="chip">neu · '+esc(d.pruefstatus)+'</span>';
+  return h+'</div></button>';
+}
+
+/* ---------- Liste ---------- */
+function filtered(){
+  var q=fold(F.q).split(/\s+/).filter(Boolean),t=today();
+  var r=DATA.filter(function(d){
+    for(var i=0;i<q.length;i++)if(d._s.indexOf(q[i])<0)return false;
+    if(F.land&&d.land!==F.land)return false;
+    if(F.typ&&d.typ!==F.typ)return false;
+    if(F.prio&&d.prio<+F.prio)return false;
+    if(F.status&&status(d.id)!==F.status)return false;
+    if(F.mail&&!d.email)return false;
+    if(F.due&&!(fu(d.id)&&fu(d.id)<=t&&!DONE[status(d.id)]))return false;
+    return true;});
+  var cmp={prio:function(a,b){return b.prio-a.prio||a.name.localeCompare(b.name);},
+    name:function(a,b){return a.name.localeCompare(b.name,"de");},
+    land:function(a,b){return a.land.localeCompare(b.land,"de")||b.prio-a.prio;},
+    follow:function(a,b){var x=fu(a.id)||"9999",y=fu(b.id)||"9999";return x<y?-1:x>y?1:b.prio-a.prio;},
+    datum:function(a,b){var x=a.sortdatum||"9999",y=b.sortdatum||"9999";return x<y?-1:x>y?1:b.prio-a.prio;}}[F.sort];
+  return r.sort(cmp);
+}
+function opts(arr,sel,all){return '<option value="">'+all+'</option>'+arr.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>';}).join("");}
+function list(keepFocus){
+  var h='<div class="bar"><input id="q" type="search" placeholder="Suche: Name, Stadt, Land, Genre" aria-label="Suche" value="'+esc(F.q)+'" autocomplete="off"><button class="btn" id="fbtn" data-act="ftoggle" aria-expanded="'+F.open+'">Filter</button></div>';
+  h+='<div class="filters'+(F.open?' open':'')+'"><div class="row"><div><label for="fland">Land</label><select id="fland">'+opts(LAENDER,F.land,"Alle")+'</select></div><div><label for="ftyp">Typ</label><select id="ftyp">'+opts(TYPEN,F.typ,"Alle")+'</select></div></div>';
+  h+='<div class="row"><div><label for="fstatus">Status</label><select id="fstatus">'+opts(STATUS,F.status,"Alle")+'</select></div><div><label for="fprio">Priorität ab</label><select id="fprio"><option value="">Alle</option>'+[10,9,8,7,6,5,4,3].map(function(n){return '<option value="'+n+'"'+(String(n)===F.prio?' selected':'')+'>'+n+'+</option>';}).join("")+'</select></div></div>';
+  h+='<label for="fsort">Sortierung</label><select id="fsort">'+[["prio","Priorität"],["name","Name A–Z"],["land","Land"],["follow","Follow-up-Datum"],["datum","Festivaldatum"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===F.sort?' selected':'')+'>'+o[1]+'</option>';}).join("")+'</select>';
+  h+='<label class="chk"><input type="checkbox" id="fmail"'+(F.mail?' checked':'')+'> Nur mit E-Mail</label><label class="chk"><input type="checkbox" id="fdue"'+(F.due?' checked':'')+'> Nur fällige Follow-ups</label><button class="btn sm" data-act="freset">Zurücksetzen</button></div>';
+  h+='<div id="results"></div>';
+  app.innerHTML=h;renderResults();
+  if(keepFocus){var q=$("#q");q.focus();q.setSelectionRange(q.value.length,q.value.length);}
+}
+function renderResults(){
+  var r=filtered(),sl=r.slice(0,F.limit);
+  var h='<div class="cnt">'+r.length+' Treffer</div>'+sl.map(card).join("");
+  if(r.length>sl.length)h+='<button class="btn" data-act="more">Mehr laden ('+(r.length-sl.length)+' weitere)</button>';
+  if(!r.length)h+='<p class="small">Keine Treffer.</p>';
+  $("#results").innerHTML=h;
+}
+
+/* ---------- Detail ---------- */
+var FIELDS=[["Typ","typ"],["Land","land"],["Stadt","stadt"],["Datum","datum"],["Datumsstatus","datumsstatus"],["Musikrichtung","genre"],["Besucher","besucher"],["Veranstalter","veranstalter"],["Ansprechperson","ansprech"],["Funktion","funktion"],["Telefon","telefon"],["Kontaktart","kontaktart"],["E-Mail geprüft","email_ok"],["Bewerbungsfrist","frist"],["Musik-Match","match"],["Booking-Chance","chance"],["Reichweite","reichweite"],["Kontaktqualität","kq"],["Dringlichkeit","dring"],["Begründung","begruendung"],["Prüfstatus","pruefstatus"],["Kontaktquelle","quelle"],["Recherche-Notizen","recherche"],["Zuletzt verifiziert","verifiziert"]];
+function link(u,label){var s=safeUrl(u);return s?'<a href="'+esc(s)+'" target="_blank" rel="noopener noreferrer">'+esc(label||s)+'</a>':esc(u||"");}
+function detail(id){
+  var d=BYID[id];if(!d){view="list";render();return;}cur=id;
+  var h='<button class="btn sm back" data-act="back">← Zurück</button><div class="panel"><div class="t" style="display:flex;justify-content:space-between;gap:10px"><div><div class="nm" style="font-size:1.3rem;font-weight:700;overflow-wrap:anywhere">'+esc(d.name)+'</div><div class="sub small">'+esc([d.stadt,d.land].filter(Boolean).join(", "))+'</div></div><div class="prio">'+d.prio+'</div></div>';
+  h+='<div class="btns">';
+  if(d.email)h+='<button class="btn pri" data-act="mail">✉ Mail-Entwurf</button>';
+  if(safeUrl(d.website))h+='<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(safeUrl(d.website))+'">Website</a>';
+  if(safeUrl(d.instagram))h+='<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(safeUrl(d.instagram))+'">Instagram</a>';
+  if(safeUrl(d.form))h+='<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(safeUrl(d.form))+'">Bewerbungsformular</a>';
+  if(d.telefon)h+='<a class="btn" href="tel:'+esc(d.telefon.replace(/[^\d+]/g,""))+'">Anrufen</a>';
+  h+='</div>';
+  if(!d.email)h+='<div class="warnbox">Keine Booking-E-Mail hinterlegt'+(d.form?' – Bewerbungsformular nutzen.':'. Kontakt über Website/Instagram suchen.')+'</div>';
+  if(d.email)h+='<div>E-Mail: <a href="mailto:'+esc(d.email)+'">'+esc(d.email)+'</a>'+(d.email_ok?' <span class="small">(geprüft: '+esc(d.email_ok)+')</span>':'')+'</div>';
+  h+='</div><div class="panel"><label for="dst">Status</label><select id="dst">'+STATUS.map(function(s){return '<option'+(s===status(id)?' selected':'')+'>'+s+'</option>';}).join("")+'</select><label for="dfu">Follow-up-Datum</label><div class="bar"><input type="date" id="dfu" value="'+esc(fu(id))+'"><button class="btn sm" data-act="fu7">+7 Tage</button></div><label for="dnote">Notizen</label><textarea id="dnote" placeholder="Eigene Notizen …">'+esc(note(id))+'</textarea>';
+  if(S[id]&&S[id].versendet)h+='<p class="small">Als versendet markiert am '+esc(fmtDate(S[id].versendet))+'</p>';
+  h+='</div><div class="panel"><dl>';
+  FIELDS.forEach(function(f){if(d[f[1]]!==""&&d[f[1]]!=null)h+='<dt>'+f[0]+'</dt><dd>'+esc(d[f[1]])+'</dd>';});
+  if(d.notiz_db)h+='<dt>Notiz (Datenbank)</dt><dd>'+esc(d.notiz_db)+'</dd>';
+  if(d.weitere)h+='<dt>Weitere Quellen</dt><dd>'+d.weitere.split(/\s*\|\s*/).map(function(u){return link(u);}).join("<br>")+'</dd>';
+  h+='</dl></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+}
+
+/* ---------- Mail-Generator ---------- */
+var LANGS={de:"Deutsch",en:"English",es:"Español",it:"Italiano",fr:"Français",pt:"Português",nl:"Nederlands"};
+var LANDMAP={"Deutschland":"de","Österreich":"de","Schweiz":"de","Liechtenstein":"de","Spanien":"es","Italien":"it","Frankreich":"fr","Monaco":"fr","Luxemburg":"fr","Portugal":"pt","Niederlande":"nl","Belgien":"nl"};
+var PH={de:["HIER 1 SATZ ZUM FESTIVAL","HIER 1 SATZ ZUM CLUB/VERANSTALTER","LINK PRESSEKIT"],en:["ADD 1 SENTENCE ABOUT THE FESTIVAL","ADD 1 SENTENCE ABOUT THE VENUE/ORGANISER","PRESS KIT LINK"],es:["AÑADIR 1 FRASE SOBRE EL FESTIVAL","AÑADIR 1 FRASE SOBRE EL LOCAL/ORGANIZADOR","ENLACE DOSSIER DE PRENSA"],it:["INSERIRE 1 FRASE SUL FESTIVAL","INSERIRE 1 FRASE SUL LOCALE/ORGANIZZATORE","LINK PRESSKIT"],fr:["AJOUTER 1 PHRASE SUR LE FESTIVAL","AJOUTER 1 PHRASE SUR LE LIEU/ORGANISATEUR","LIEN DOSSIER DE PRESSE"],pt:["ADICIONAR 1 FRASE SOBRE O FESTIVAL","ADICIONAR 1 FRASE SOBRE O LOCAL/ORGANIZADOR","LINK DO PRESSKIT"],nl:["1 ZIN OVER HET FESTIVAL TOEVOEGEN","1 ZIN OVER DE CLUB/ORGANISATOR TOEVOEGEN","LINK PERSMAP"]};
+function langFor(d){return LANDMAP[d.land]||"en";}
+function mailText(d,L){
+  var fest=d.typ==="Festival";var ph=PH[L];var P1="["+(fest?ph[0]:ph[1])+"]",PK="["+ph[2]+"]";
+  var who=d.name,yr=d.src==="kandidat"?"":" 2027";
+  var a=d.ansprech&&d.kontaktart==="Namentlicher Ansprechpartner"?d.ansprech:"";
+  var g,subj,body,sig="Emanuel Sowa\nMANUA\nmanua.ch · instagram.com/manua.musica\ninfo@manua.ch";
+  var T={
+  de:{g:a?"Guten Tag "+a:"Guten Tag zusammen",s:"Booking-Anfrage: MANUA (Latin/Reggaeton/Urban Live) – "+who+yr,
+   b:P1+"\n\nIch bin Emanuel Sowa, live als MANUA unterwegs: Latin, Reggaeton, Urban und Afro mit über 100 Auftritten in 5 Ländern. Ich spiele als Solo-Act mit DJ, mit DJ und Tänzerinnen oder als Full-Live-Show mit Drummer und Bassist – je nachdem, was zu eurer Bühne passt.\n\nGerne würde ich bei "+who+yr+" auftreten. Pressekit, Videos und Musik findet ihr hier: "+PK+" sowie auf manua.ch.\n\nWer ist bei euch für die Künstlerauswahl zuständig, und wann plant ihr das Programm"+(yr?" 2027":"")+"? Ich schicke gerne weitere Unterlagen.\n\nHerzliche Grüsse"},
+  en:{g:a?"Hello "+a:"Hello",s:"Booking enquiry: MANUA (Latin/Reggaeton/Urban live act) – "+who+yr,
+   b:P1+"\n\nI'm Emanuel Sowa, performing live as MANUA: Latin, reggaeton, urban and afro with 100+ shows in 5 countries. I play as a solo act with a DJ, with DJ and dancers, or as a full live show with drummer and bassist – whatever fits your stage.\n\nI would love to perform at "+who+yr+". Press kit, videos and music: "+PK+" and at manua.ch.\n\nWho handles artist booking on your side, and when are you planning the "+(yr?"2027 ":"")+"line-up? I'm happy to send more material.\n\nBest regards"},
+  es:{g:a?"Hola "+a:"Hola, equipo",s:"Propuesta de booking: MANUA (Latin/Reggaeton/Urban en directo) – "+who+yr,
+   b:P1+"\n\nSoy Emanuel Sowa y actúo en directo como MANUA: latin, reggaeton, urban y afro, con más de 100 actuaciones en 5 países. Toco como solista con DJ, con DJ y bailarinas, o en formato completo con batería y bajo, según lo que encaje con vuestro escenario.\n\nMe encantaría actuar en "+who+yr+". Dossier de prensa, vídeos y música: "+PK+" y en manua.ch.\n\n¿Quién se encarga de la selección de artistas y cuándo preparáis la programación"+(yr?" de 2027":"")+"? Con gusto os envío más material.\n\nUn saludo"},
+  it:{g:a?"Buongiorno "+a:"Buongiorno",s:"Richiesta booking: MANUA (Latin/Reggaeton/Urban live) – "+who+yr,
+   b:P1+"\n\nSono Emanuel Sowa e mi esibisco dal vivo come MANUA: latin, reggaeton, urban e afro, con oltre 100 concerti in 5 paesi. Suono come solista con DJ, con DJ e ballerine oppure in formazione completa con batterista e bassista, a seconda di ciò che si adatta al vostro palco.\n\nMi piacerebbe esibirmi a "+who+yr+". Presskit, video e musica: "+PK+" e su manua.ch.\n\nChi si occupa della scelta degli artisti e quando definite il programma"+(yr?" 2027":"")+"? Invio volentieri altro materiale.\n\nCordiali saluti"},
+  fr:{g:a?"Bonjour "+a:"Bonjour",s:"Demande de booking : MANUA (Latin/Reggaeton/Urban live) – "+who+yr,
+   b:P1+"\n\nJe suis Emanuel Sowa et je me produis en live sous le nom de MANUA : latin, reggaeton, urban et afro, avec plus de 100 concerts dans 5 pays. Je joue en solo avec DJ, avec DJ et danseuses, ou en formule complète avec batteur et bassiste, selon ce qui convient à votre scène.\n\nJe serais ravi de me produire à "+who+yr+". Dossier de presse, vidéos et musique : "+PK+" ainsi que sur manua.ch.\n\nQui s'occupe de la sélection des artistes chez vous, et quand préparez-vous la programmation"+(yr?" 2027":"")+" ? Je vous envoie volontiers d'autres documents.\n\nCordialement"},
+  pt:{g:a?"Olá "+a:"Olá",s:"Pedido de booking: MANUA (Latin/Reggaeton/Urban ao vivo) – "+who+yr,
+   b:P1+"\n\nSou o Emanuel Sowa e atuo ao vivo como MANUA: latin, reggaeton, urban e afro, com mais de 100 concertos em 5 países. Toco a solo com DJ, com DJ e bailarinas, ou em formato completo com baterista e baixista, conforme o que se adequar ao vosso palco.\n\nGostaria muito de atuar em "+who+yr+". Presskit, vídeos e música: "+PK+" e em manua.ch.\n\nQuem trata da seleção de artistas e quando preparam a programação"+(yr?" de 2027":"")+"? Envio com gosto mais material.\n\nCom os melhores cumprimentos"},
+  nl:{g:a?"Goedendag "+a:"Goedendag",s:"Boekingsaanvraag: MANUA (Latin/Reggaeton/Urban live) – "+who+yr,
+   b:P1+"\n\nIk ben Emanuel Sowa en treed live op als MANUA: latin, reggaeton, urban en afro, met meer dan 100 optredens in 5 landen. Ik speel solo met DJ, met DJ en danseressen, of als complete liveshow met drummer en bassist – wat past bij jullie podium.\n\nIk zou graag optreden bij "+who+yr+". Persmap, video's en muziek: "+PK+" en op manua.ch.\n\nWie is bij jullie verantwoordelijk voor de artiestenselectie en wanneer plannen jullie de line-up"+(yr?" van 2027":"")+"? Ik stuur graag meer materiaal.\n\nMet vriendelijke groet"}
+  }[L];
+  return {subject:T.s,body:T.g+",\n\n"+T.b+",\n"+sig};
+}
+var mailLang=null;
+function mailView(id){
+  var d=BYID[id];cur=id;if(!mailLang)mailLang=langFor(d);
+  var m=mailText(d,mailLang);
+  var h='<button class="btn sm back" data-act="opendetail">← '+esc(d.name)+'</button><h2>Mail-Entwurf</h2><div class="panel"><label for="mlang">Sprache</label><select id="mlang">'+Object.keys(LANGS).map(function(k){return '<option value="'+k+'"'+(k===mailLang?' selected':'')+'>'+LANGS[k]+'</option>';}).join("")+'</select>';
+  h+='<label for="mto">An</label><input id="mto" value="'+esc(d.email)+'" inputmode="email"><label for="msub">Betreff</label><input id="msub" value="'+esc(m.subject)+'"><label for="mbody">Text (editierbar)</label><textarea id="mbody" style="min-height:380px">'+esc(m.body)+'</textarea>';
+  h+='<div class="warnbox" id="phwarn"></div><div class="btns"><button class="btn pri" data-act="copy">Kopieren</button><button class="btn" data-act="mailto">Im Mailprogramm öffnen</button><button class="btn sm" data-act="regen">Neu erzeugen</button></div><p class="small">Es wird nichts gesendet. Du prüfst und sendest selbst. Keine Preise/Gage nennen. Platzhalter in [ECKIGEN KLAMMERN] vor dem Senden ersetzen.</p>';
+  if(d.form)h+='<p class="small">Hinweis: Es gibt auch ein Bewerbungsformular.</p>';
+  if(d.frist)h+='<p class="small">Bewerbungsfrist: '+esc(d.frist)+'</p>';
+  h+='<button class="btn sm" data-act="sent">Als versendet markieren (Status „Kontaktiert“, Follow-up +14 Tage)</button></div>';
+  app.innerHTML=h;window.scrollTo(0,0);phCheck();
+}
+function phCheck(){var b=$("#mbody"),w=$("#phwarn");if(!b||!w)return;var n=(b.value.match(/\[[A-ZÄÖÜÉÈÀÇ\/ ]{6,}\]/g)||[]).length;w.style.display=n?"block":"none";w.textContent=n?n+" Platzhalter noch offen – vor dem Senden ersetzen.":"";}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(function(){return true;},function(){return legacyCopy(t);});
+  return Promise.resolve(legacyCopy(t));
+}
+function legacyCopy(t){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand("copy");}catch(e){}ta.remove();return ok;}
+function markDraft(id){if(status(id)==="Neu"){setF(id,"status","Entwurf bereit");}}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+
+/* ---------- Daten ---------- */
+function dataView(){
+  var n=Object.keys(S).length;
+  app.innerHTML='<h2>Daten sichern</h2><div class="panel"><p>'+n+' Einträge mit eigenen Änderungen (Status, Notiz, Follow-up). Alles liegt nur in diesem Browser – regelmäßig exportieren!</p><div class="btns"><button class="btn pri" data-act="expjson">Export JSON</button><button class="btn" data-act="expcsv">Export CSV</button></div><label for="imp">Import JSON (Backup)</label><input type="file" id="imp" accept=".json,application/json"><p class="small">Import ergänzt/überschreibt Einträge je ID.</p></div><div class="panel"><p class="small">Datenschutz: Diese Datei enthält Kontaktdaten. Nicht öffentlich hosten oder teilen. Stand Daten: '+esc(META.built)+' · '+DATA.length+' Einträge.</p><button class="btn sm" data-act="wipe">Eigene Änderungen löschen</button></div>';
+}
+var META={built:"2026-12-24"};
+function download(name,mime,text){var b=new Blob([text],{type:mime}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
+function csvCell(v){v=String(v==null?"":v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function expCsv(){
+  var cols=[["id","id"],["quelle_db","src"],["name","name"],["land","land"],["stadt","stadt"],["typ","typ"],["prioritaet","prio"],["datum","datum"],["genre","genre"],["email","email"],["website","website"],["instagram","instagram"],["formular","form"],["frist","frist"]];
+  var head=cols.map(function(c){return c[0];}).concat(["status","followup","versendet","notiz"]);
+  var rows=[head.join(";")];
+  DATA.forEach(function(d){var r=cols.map(function(c){return csvCell(d[c[1]]);});r.push(csvCell(status(d.id)),csvCell(fu(d.id)),csvCell((S[d.id]||{}).versendet),csvCell(note(d.id)));rows.push(r.join(";"));});
+  download("manua_cockpit_"+today()+".csv","text/csv;charset=utf-8","\ufeff"+rows.join("\r\n"));
+}
+function importJson(file){
+  var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);var s=o&&o.state?o.state:null;if(!s||typeof s!=="object")throw 0;var c=0;Object.keys(s).forEach(function(id){if(!BYID[id])return;var e=s[id],t={};if(e.status&&STATUS.indexOf(e.status)>=0)t.status=e.status;if(typeof e.notiz==="string")t.notiz=e.notiz;if(/^\d{4}-\d\d-\d\d$/.test(e.followup||""))t.followup=e.followup;if(/^\d{4}-\d\d-\d\d$/.test(e.versendet||""))t.versendet=e.versendet;t.updated=e.updated||new Date().toISOString();S[id]=t;c++;});save();toast(c+" Einträge importiert");dataView();}catch(e){toast("Ungültige Datei");}};r.readAsText(file);
+}
+
+/* ---------- Router & Events ---------- */
+function render(){setTabs();if(view==="dash")dash();else if(view==="list")list();else if(view==="detail")detail(cur);else if(view==="mail")mailView(cur);else if(view==="data")dataView();}
+function go(v,id){view=v;if(id)cur=id;render();}
+document.addEventListener("click",function(e){
+  var n=e.target.closest("[data-nav]");if(n){view=n.dataset.nav;render();window.scrollTo(0,0);return;}
+  var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act;
+  switch(a){
+   case "open":if(view==="list")scrollY0=window.scrollY;else scrollY0=-1;cur=b.dataset.id;mailLang=null;go("detail");break;
+   case "back":view=(scrollY0===-1?"dash":"list");render();if(scrollY0>0)window.scrollTo(0,scrollY0);break;
+   case "opendetail":go("detail");break;
+   case "fstatus":F=freshF();F.status=b.dataset.v;F.open=true;view="list";render();window.scrollTo(0,0);break;
+   case "fdue":F=freshF();F.due=true;F.open=true;view="list";render();break;
+   case "ftoggle":F.open=!F.open;list();break;
+   case "freset":F=freshF();list();break;
+   case "more":F.limit+=50;renderResults();break;
+   case "mail":mailLang=null;go("mail");break;
+   case "regen":var m=mailText(BYID[cur],mailLang);$("#msub").value=m.subject;$("#mbody").value=m.body;phCheck();break;
+   case "copy":copyText("An: "+$("#mto").value+"\nBetreff: "+$("#msub").value+"\n\n"+$("#mbody").value).then(function(ok){if(ok){markDraft(cur);toast("Kopiert");}else toast("Kopieren fehlgeschlagen – Text markieren");});break;
+   case "mailto":markDraft(cur);window.location.href="mailto:"+encodeURIComponent($("#mto").value).replace(/%40/g,"@")+"?subject="+encodeURIComponent($("#msub").value)+"&body="+encodeURIComponent($("#mbody").value);break;
+   case "sent":setF(cur,"status","Kontaktiert");setF(cur,"versendet",today());setF(cur,"followup",addDays(14));toast("Markiert, Follow-up "+fmtDate(addDays(14)));go("detail");break;
+   case "fu7":var i=$("#dfu");i.value=addDays(7);setF(cur,"followup",i.value);toast("Follow-up "+fmtDate(i.value));break;
+   case "expjson":download("manua_cockpit_backup_"+today()+".json","application/json",JSON.stringify({app:"manua-cockpit",version:1,exported:new Date().toISOString(),state:S},null,1));break;
+   case "expcsv":expCsv();break;
+   case "wipe":if(confirm("Alle eigenen Änderungen (Status, Notizen, Follow-ups) löschen? Vorher exportieren!")){S={};save();dataView();toast("Gelöscht");}break;
+  }
+});
+function freshF(){return {q:"",land:"",typ:"",prio:"",status:"",mail:false,sort:"prio",open:false,limit:50,due:false};}
+var qT;
+document.addEventListener("input",function(e){
+  var t=e.target,id=t.id;
+  if(id==="q"){F.q=t.value;F.limit=50;clearTimeout(qT);qT=setTimeout(renderResults,120);}
+  else if(id==="dnote")setF(cur,"notiz",t.value);
+  else if(id==="mbody")phCheck();
+});
+document.addEventListener("change",function(e){
+  var t=e.target,id=t.id;
+  var fm={fland:"land",ftyp:"typ",fstatus:"status",fprio:"prio",fsort:"sort"};
+  if(fm[id]){F[fm[id]]=t.value;F.limit=50;renderResults();}
+  else if(id==="fmail"||id==="fdue"){F[id==="fmail"?"mail":"due"]=t.checked;F.limit=50;renderResults();}
+  else if(id==="dst"){setF(cur,"status",t.value);toast("Status: "+t.value);}
+  else if(id==="dfu"){setF(cur,"followup",t.value);toast(t.value?"Follow-up "+fmtDate(t.value):"Follow-up entfernt");}
+  else if(id==="mlang"){mailLang=t.value;var m=mailText(BYID[cur],mailLang);$("#msub").value=m.subject;$("#mbody").value=m.body;phCheck();}
+  else if(id==="imp"&&t.files[0])importJson(t.files[0]);
+});
+render();
+window.__cockpit={DATA:DATA,mailText:mailText,filtered:filtered,F:function(){return F;},go:go};
+})();
+</script>
+<div id="lock" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0b0f;color:#d4af37;font:16px system-ui;text-align:center;padding:24px;z-index:99">Lade verschlüsselte Daten …</div>
+<script>
+(async function(){
+  var lock=document.getElementById("lock");
+  function fail(t){lock.textContent=t;}
+  try{
+    var m=(location.hash||"").match(/k=([A-Za-z0-9_-]+)/);
+    var k=m?m[1]:localStorage.getItem("manua_key");
+    if(!k){fail("Kein Schlüssel. Bitte den privaten Link mit #k=… öffnen.");return;}
+    var raw=Uint8Array.from(atob((function(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return t;})(k)),function(c){return c.charCodeAt(0);});
+    var enc=await (await fetch("data.enc",{cache:"no-store"})).text();
+    var buf=Uint8Array.from(atob(enc.trim()),function(c){return c.charCodeAt(0);});
+    var key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+    var plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12));
+    document.getElementById("appdata").textContent=new TextDecoder().decode(plain);
+    try{localStorage.setItem("manua_key",k);}catch(e){}
+    if(m){history.replaceState(null,"",location.pathname);}
+    var s=document.createElement("script");s.textContent=document.getElementById("mainjs").textContent;document.body.appendChild(s);
+    lock.remove();
+  }catch(e){fail("Entschlüsselung fehlgeschlagen: falscher Link oder Schlüssel.");}
+})();
+</script>
+</body>
+</html>
