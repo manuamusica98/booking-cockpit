@@ -258,7 +258,7 @@ function dataView(){
   var n=Object.keys(S).length;
   app.innerHTML='<h2>Daten sichern</h2><div class="panel"><p>'+n+' Einträge mit eigenen Änderungen (Status, Notiz, Follow-up). Alles liegt nur in diesem Browser – regelmäßig exportieren!</p><div class="btns"><button class="btn pri" data-act="expjson">Export JSON</button><button class="btn" data-act="expcsv">Export CSV</button></div><label for="imp">Import JSON (Backup)</label><input type="file" id="imp" accept=".json,application/json"><p class="small">Import ergänzt/überschreibt Einträge je ID.</p></div><div class="panel"><p class="small">Datenschutz: Diese Datei enthält Kontaktdaten. Nicht öffentlich hosten oder teilen. Stand Daten: '+esc(META.built)+' · '+DATA.length+' Einträge.</p><button class="btn sm" data-act="wipe">Eigene Änderungen löschen</button></div>';
 }
-var META={built:"2026-12-24"};
+var META={built:"2026-12-28"};
 function download(name,mime,text){var b=new Blob([text],{type:mime}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
 function csvCell(v){v=String(v==null?"":v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function expCsv(){
